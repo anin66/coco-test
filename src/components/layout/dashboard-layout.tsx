@@ -1,0 +1,284 @@
+"use client";
+
+import React, { useState } from 'react';
+import { 
+  LayoutDashboard, 
+  LogOut, 
+  Menu, 
+  X,
+  Sprout,
+  Trophy,
+  Truck,
+  IndianRupee,
+  Users,
+  Contact,
+  History,
+  ShieldCheck,
+  Settings2,
+  Wallet,
+  Coins,
+  BarChart3,
+  Bell,
+  BellOff,
+  Loader2,
+  CheckCircle2
+} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import { UserProfile } from '@/lib/types';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
+import { NotificationBell } from './notification-bell';
+import { useFCM } from '@/hooks/use-fcm';
+
+interface SidebarItemProps {
+  icon: React.ElementType;
+  label: string;
+  active?: boolean;
+  onClick?: () => void;
+}
+
+const SidebarItem = ({ icon: Icon, label, active, onClick }: SidebarItemProps) => (
+  <button
+    onClick={onClick}
+    className={cn(
+      "flex items-center gap-3 w-full px-4 py-3 rounded-lg transition-all duration-200 group text-left",
+      active 
+        ? "bg-primary text-white shadow-lg shadow-primary/20" 
+        : "text-muted-foreground hover:bg-white/5 hover:text-white"
+    )}
+  >
+    <Icon className={cn("w-5 h-5 shrink-0", active ? "text-white" : "group-hover:text-primary")} />
+    <span className="font-medium truncate">{label}</span>
+  </button>
+);
+
+interface DashboardLayoutProps {
+  user: UserProfile;
+  onLogout: () => void;
+  children: React.ReactNode;
+  activeView: string;
+  onNavigate: (view: string) => void;
+}
+
+export function DashboardLayout({ user, onLogout, children, activeView, onNavigate }: DashboardLayoutProps) {
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const { permissionStatus, requestPermission, isRegistering } = useFCM();
+
+  const getNavigation = () => {
+    switch (user.role) {
+      case 'manager':
+        return [
+          { id: 'dashboard', icon: LayoutDashboard, label: 'Overview' },
+          { id: 'staff', icon: Contact, label: 'Workers List' },
+          { id: 'leaderboard', icon: Trophy, label: 'Workers Ranking' },
+          { id: 'managers', icon: ShieldCheck, label: 'Admin List' },
+          { id: 'presets', icon: Settings2, label: 'Pricing Presets' },
+          { id: 'history', icon: History, label: 'Job History' },
+        ];
+      case 'finance_manager':
+        return [
+          { id: 'dashboard', icon: LayoutDashboard, label: 'Accounts Overview' },
+          { id: 'analytics', icon: BarChart3, label: 'Analytics' },
+          { id: 'due_amount', icon: Wallet, label: 'Due Amount' },
+          { id: 'worker_salary', icon: Coins, label: 'Worker Salary' },
+          { id: 'payment_history', icon: History, label: 'Payment History' },
+        ];
+      case 'delivery_boy':
+        return [
+          { id: 'dashboard', icon: Truck, label: 'Deliveries' },
+          { id: 'leaderboard', icon: Trophy, label: 'Leaderboard' },
+        ];
+      default:
+        return [
+          { id: 'dashboard', icon: LayoutDashboard, label: 'Dashboard' },
+          { id: 'salary', icon: IndianRupee, label: 'Salary' },
+          { id: 'leaderboard', icon: Trophy, label: 'Leaderboard' },
+        ];
+    }
+  };
+
+  const navigation = getNavigation();
+
+  const handleNavigate = (id: string) => {
+    onNavigate(id);
+    setIsMobileMenuOpen(false);
+  };
+
+  const getHeaderTitle = () => {
+    if (activeView === 'leaderboard') return 'Leaderboard';
+    if (activeView === 'staff') return 'Workers Directory';
+    if (activeView === 'managers') return 'Administrative Team';
+    if (activeView === 'presets') return 'Pricing Configuration';
+    if (activeView === 'due_amount') return 'Pending Receivables';
+    if (activeView === 'worker_salary') return 'Worker Payroll';
+    if (activeView === 'payment_history') return 'Payment History';
+    if (activeView === 'history') return 'Job History';
+    if (activeView === 'salary') return 'Accounts';
+    if (activeView === 'analytics') return 'Financial Analytics';
+    
+    switch (user.role) {
+      case 'manager': return 'Managers Dashboard';
+      case 'finance_manager': return 'Accounts';
+      case 'delivery_boy': return 'Delivery Portal';
+      default: return 'Worker Portal';
+    }
+  };
+
+  return (
+    <div className="flex h-screen overflow-hidden bg-background">
+      <aside className="hidden md:flex flex-col w-64 glass border-r border-white/5 p-6 space-y-8">
+        <div className="flex flex-col gap-4">
+          <div className="flex items-center gap-2 px-2">
+            <div className="w-10 h-10 rounded-xl orange-gradient flex items-center justify-center text-white">
+              <Sprout className="w-6 h-6" />
+            </div>
+            <span className="text-2xl font-headline font-bold tracking-tight">Cocofy</span>
+          </div>
+          
+          <div className="px-2 space-y-2">
+            {(!user?.fcmTokens || user.fcmTokens.length === 0) ? (
+              <Button 
+                variant="outline" 
+                onClick={requestPermission} 
+                disabled={isRegistering}
+                className="w-full bg-primary/5 text-primary border-primary/20 hover:bg-primary/10 h-9 text-xs gap-2"
+              >
+                {isRegistering ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Bell className="w-3.5 h-3.5" />}
+                Enable Push
+              </Button>
+            ) : (
+              <Badge variant="outline" className="w-full bg-green-500/10 text-green-500 border-green-500/20 gap-1.5 py-1.5 px-3 justify-center">
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                Push Active
+              </Badge>
+            )}
+          </div>
+        </div>
+
+        <nav className="flex-1 space-y-2">
+          {navigation.map((item) => (
+            <SidebarItem 
+              key={item.id} 
+              icon={item.icon} 
+              label={item.label} 
+              active={activeView === item.id}
+              onClick={() => handleNavigate(item.id)}
+            />
+          ))}
+        </nav>
+
+        <div className="pt-6 border-t border-white/5 space-y-4">
+          <div className="flex items-center gap-3 px-2">
+            <Avatar className="w-10 h-10 border border-white/10">
+              <AvatarImage src={`https://picsum.photos/seed/${user.id}/100/100`} />
+              <AvatarFallback>{user.name[0]}</AvatarFallback>
+            </Avatar>
+            <div className="flex flex-col overflow-hidden">
+              <span className="text-sm font-semibold truncate text-white">{user.name}</span>
+              <span className="text-[10px] text-muted-foreground uppercase font-bold tracking-wider">{user.role.replace('_', ' ')}</span>
+            </div>
+          </div>
+          <Button 
+            variant="ghost" 
+            className="w-full justify-start text-muted-foreground hover:text-accent hover:bg-accent/10"
+            onClick={onLogout}
+          >
+            <LogOut className="w-5 h-5 mr-3" />
+            Sign Out
+          </Button>
+        </div>
+      </aside>
+
+      <div className="flex-1 flex flex-col min-w-0">
+        <header className="flex items-center justify-between p-4 md:px-8 md:py-6 glass border-b border-white/5 z-20">
+          <div className="flex items-center gap-4">
+            <button 
+              className="md:hidden p-2 text-muted-foreground"
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            >
+              {isMobileMenuOpen ? <X /> : <Menu />}
+            </button>
+            <h1 className="text-xl md:text-2xl font-headline font-bold truncate">
+              {getHeaderTitle()}
+            </h1>
+          </div>
+          
+          <div className="flex items-center gap-4">
+            <NotificationBell />
+            <Badge variant="outline" className="hidden sm:flex bg-green-500/10 text-green-500 border-green-500/20 gap-1.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
+              System Active
+            </Badge>
+          </div>
+        </header>
+
+        <main className="flex-1 overflow-y-auto p-4 md:p-8 custom-scrollbar">
+          {children}
+        </main>
+      </div>
+
+      {isMobileMenuOpen && (
+        <div 
+          className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 md:hidden"
+          onClick={() => setIsMobileMenuOpen(false)}
+        >
+          <div 
+            className="absolute left-0 top-0 bottom-0 w-3/4 glass border-r border-white/5 p-6 flex flex-col"
+            onClick={e => e.stopPropagation()}
+          >
+             <div className="flex items-center justify-between mb-8">
+                <div className="flex items-center gap-2">
+                  <div className="w-10 h-10 rounded-xl orange-gradient flex items-center justify-center text-white">
+                    <Sprout className="w-6 h-6" />
+                  </div>
+                  <span className="text-2xl font-headline font-bold tracking-tight">Cocofy</span>
+                </div>
+                <button onClick={() => setIsMobileMenuOpen(false)}><X className="w-6 h-6 text-muted-foreground" /></button>
+            </div>
+            
+            <nav className="flex-1 space-y-2">
+              <div className="px-2 mb-4">
+                {(!user?.fcmTokens || user.fcmTokens.length === 0) ? (
+                  <Button 
+                    variant="outline" 
+                    onClick={requestPermission} 
+                    disabled={isRegistering}
+                    className="w-full bg-primary/5 text-primary border-primary/20 h-11 gap-2"
+                  >
+                    {isRegistering ? <Loader2 className="w-4 h-4 animate-spin" /> : <Bell className="w-4 h-4" />}
+                    Enable Push Notifications
+                  </Button>
+                ) : (
+                  <div className="flex items-center justify-center gap-2 py-3 bg-green-500/10 rounded-xl border border-green-500/20 text-green-500 text-sm font-bold">
+                    <CheckCircle2 className="w-4 h-4" /> Push Active
+                  </div>
+                )}
+              </div>
+              {navigation.map((item) => (
+                <SidebarItem 
+                  key={item.id} 
+                  icon={item.icon} 
+                  label={item.label} 
+                  active={activeView === item.id}
+                  onClick={() => handleNavigate(item.id)}
+                />
+              ))}
+            </nav>
+
+            <div className="pt-6 border-t border-white/5">
+              <Button 
+                variant="destructive" 
+                className="w-full justify-start"
+                onClick={onLogout}
+              >
+                <LogOut className="w-5 h-5 mr-3" />
+                Sign Out
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,58 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 10 15% 7%;
+    --foreground: 30 10% 95%;
+    --card: 10 15% 10%;
+    --card-foreground: 30 10% 95%;
+    --popover: 10 15% 8%;
+    --popover-foreground: 30 10% 95%;
+    --primary: 27 85% 51%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 10 15% 15%;
+    --secondary-foreground: 30 10% 95%;
+    --muted: 10 15% 15%;
+    --muted-foreground: 30 5% 70%;
+    --accent: 0 90% 72%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 10 15% 20%;
+    --input: 10 15% 20%;
+    --ring: 27 85% 51%;
+    --radius: 0.75rem;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground font-body;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-headline;
+  }
+}
+
+.glass {
+  background: rgba(28, 21, 19, 0.7);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.glass-card {
+  background: rgba(45, 35, 32, 0.4);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.orange-gradient {
+  background: linear-gradient(135deg, #EB7619 0%, #F77A7A 100%);
+}
